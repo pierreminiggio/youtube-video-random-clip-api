@@ -86,11 +86,21 @@ class App
             goto getHighlight;
         }
 
+        $cookiesPath = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'youtube-cookies.txt';
+        $sourceOptions = file_exists($cookiesPath) ? [
+            'yt-dlp' => [
+                'binary'      => '/usr/local/bin/yt-dlp',
+                'js-runtimes' => 'deno:/usr/local/bin/deno',   // needed under cron
+                'cookies'     => $cookiesPath, // optional, see below
+                'max-height'  => 1080,
+            ],
+        ] : [];
+
         $downloader = new Downloader(new Repository(
             $githubActionToken,
             $yt1dApiOwner,
             $yt1dApiRepo,
-        ));
+        ), null, null, $sourceOptions);
         try {
             $downloader->download('https://www.youtube.com/watch?v=' . $videoId, $mp4);
         } catch (Throwable $e) {
